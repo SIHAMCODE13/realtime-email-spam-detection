@@ -2,180 +2,195 @@
 
 ### Distributed Big Data Pipeline | Apache Kafka · Apache Spark · MLlib · Docker
 
-\<p align="center">
-&#x20; \<img src="[https://img.shields.io/badge/Apache%20Spark-3.5.5-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white](https://img.shields.io/badge/Apache%20Spark-3.5.5-E25A1C?style=for-the-badge\&logo=apachespark\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Apache%20Kafka-Streaming-231F20?style=for-the-badge&logo=apachekafka&logoColor=white](https://img.shields.io/badge/Apache%20Kafka-Streaming-231F20?style=for-the-badge\&logo=apachekafka\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/MLlib-Machine%20Learning-FF6F00?style=for-the-badge](https://img.shields.io/badge/MLlib-Machine%20Learning-FF6F00?style=for-the-badge)" />
-&#x20; \<img src="[https://img.shields.io/badge/Docker-Containerization-2496ED?style=for-the-badge&logo=docker&logoColor=white](https://img.shields.io/badge/Docker-Containerization-2496ED?style=for-the-badge\&logo=docker\&logoColor=white)" />
-&#x20; \<img src="[https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge\&logo=python\&logoColor=white)" />
-\</p>
+![Apache Spark](https://img.shields.io/badge/Apache%20Spark-3.5.5-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
+![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-Streaming-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
+![Spark MLlib](https://img.shields.io/badge/Spark%20MLlib-Machine%20Learning-FF6F00?style=for-the-badge)
+![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
-\<p align="center">
-&#x20; \<b>From distributed data ingestion to real-time intelligent email classification.\</b>
-\</p>
+> **From distributed data ingestion to intelligent real-time email classification.**
 
 ---
 
-## 🌟 Présentation du projet
+## 🌟 1. Project Overview
 
-**Real-Time Email Spam Detection** est un projet Big Data qui consiste à concevoir et déployer une architecture distribuée capable de classifier automatiquement des emails en deux catégories :
+**Real-Time Email Spam Detection** is a Big Data engineering project focused on designing and deploying a distributed architecture capable of automatically classifying incoming emails into two categories:
 
-- 🟢 **Ham** : emails légitimes.
-- 🔴 **Spam** : emails indésirables.
+- 🟢 **Ham:** Legitimate emails.
+- 🔴 **Spam:** Unwanted or suspicious emails.
 
-L'objectif est de construire un pipeline complet combinant le traitement distribué, le Machine Learning et le streaming de données.
+The project combines distributed data processing, Machine Learning and real-time streaming technologies to build an end-to-end email classification pipeline.
 
-Contrairement à une classification classique réalisée sur un fichier statique, cette architecture permet de traiter progressivement les emails entrants, de les transmettre via Apache Kafka et de les classifier en temps réel avec Apache Spark Structured Streaming.
+Unlike traditional classification systems that process static datasets, this architecture enables continuous email ingestion through Apache Kafka and real-time classification using Apache Spark Structured Streaming.
 
-## 🎯 Objectifs
+## 🎯 2. Project Objectives
 
-- Déployer un environnement Big Data conteneurisé avec Docker.
-- Configurer Apache Kafka et ZooKeeper pour la gestion des flux.
-- Générer et préparer un dataset contenant au minimum 10 000 emails.
-- Construire un pipeline de Machine Learning avec Spark MLlib.
-- Entraîner un classificateur Naive Bayes.
-- Évaluer les performances avec Accuracy et F1-score.
-- Transmettre les emails sous format JSON via Kafka.
-- Exploiter Spark Structured Streaming pour la classification en temps réel.
-- Assurer la continuité du traitement grâce aux checkpoints.
+- Deploy a containerized Big Data environment using Docker.
+- Configure Apache Kafka and ZooKeeper for message management.
+- Generate and prepare a dataset containing at least 10,000 emails.
+- Build a Machine Learning pipeline using Spark MLlib.
+- Train a Naive Bayes classification model.
+- Evaluate model performance using Accuracy and F1-score.
+- Stream email messages through Kafka using JSON serialization.
+- Implement real-time classification using Spark Structured Streaming.
+- Ensure processing continuity through checkpoint management.
 
 ---
 
-## 🏗️ Architecture du système
+## 🏗️ 3. System Architecture
 
-Le projet repose sur deux pipelines complémentaires :
+The project consists of two complementary pipelines:
 
-1. **Pipeline d'entraînement** : préparation des données et apprentissage du modèle.
-2. **Pipeline de streaming** : réception continue des emails et classification à l'aide du modèle sauvegardé.
+**Training Pipeline**
+- Dataset generation and preparation.
+- Text preprocessing and feature extraction.
+- Model training and evaluation.
+- PipelineModel persistence.
 
-### Architecture globale
+**Real-Time Streaming Pipeline**
+- Continuous email ingestion.
+- Kafka message transmission.
+- Spark Streaming consumption.
+- Real-time Spam/Ham prediction.
+- Results storage.
+
+### Architecture Diagram
 
 ```mermaid
 flowchart TB
-    A["📄 Dataset CSV<br/>10 000+ Emails"] --> B["PySpark<br/>Data Cleaning"]
-    B --> C["Text Processing<br/>Tokenizer & StopWords"]
+    A["📄 Email Dataset<br/>10,000+ Emails"] --> B["PySpark<br/>Data Cleaning"]
+    B --> C["Text Preprocessing<br/>Tokenizer + StopWords"]
     C --> D["Feature Extraction<br/>CountVectorizer + IDF"]
     D --> E["Naive Bayes<br/>Spark MLlib"]
-    E --> F["PipelineModel<br/>Saved Model"]
+    E --> F[("Saved PipelineModel")]
 
-    G["📨 New Emails<br/>CSV Test Dataset"] --> H["Python Kafka Producer"]
-    H --> I["Apache Kafka<br/>Topic: emails"]
+    G["📨 New Emails<br/>Test CSV"] --> H["Python Kafka Producer"]
+    H --> I[("Apache Kafka<br/>Topic: emails")]
     Z["ZooKeeper"] -.-> I
+
     I --> J["Spark Structured Streaming"]
     F --> J
-    J --> K["JSON Parsing &<br/>foreachBatch"]
+    J --> K["JSON Parsing<br/>foreachBatch"]
     K --> L["Spam / Ham Prediction"]
     L --> M["📊 Classification Results"]
+
+    style F fill:#d1fae5,stroke:#059669,color:#065f46
+    style I fill:#ffedd5,stroke:#ea580c,color:#9a3412
+    style M fill:#dbeafe,stroke:#2563eb,color:#1e40af
 ```
 
-### Technologies et responsabilités
+### Technology Stack
 
-| Technologie                | Rôle dans le projet                            |
-| -------------------------- | ---------------------------------------------- |
-| Docker & Docker Compose    | Déploiement et isolation des services          |
-| ZooKeeper                  | Coordination de Kafka dans cette configuration |
-| Apache Kafka               | Transmission et stockage des flux d'emails     |
-| Python                     | Génération des données et producteur Kafka     |
-| PySpark                    | Préparation et traitement distribué            |
-| Spark MLlib                | Construction et entraînement du modèle         |
-| Naive Bayes                | Classification des emails                      |
-| Spark Structured Streaming | Traitement des emails en continu               |
+| Technology | Responsibility |
+|---|---|
+| Docker & Docker Compose | Infrastructure deployment and containerization |
+| ZooKeeper | Kafka coordination in the selected architecture |
+| Apache Kafka | Distributed message transmission |
+| Python | Dataset generation and Kafka producer |
+| PySpark | Distributed data processing |
+| Spark MLlib | Machine Learning pipeline |
+| Naive Bayes | Email classification |
+| Spark Structured Streaming | Real-time stream processing |
 
 ---
 
-## ⚙️ Fonctionnement du pipeline
+## ⚙️ 4. Pipeline Workflow
 
-### 01 — Infrastructure Big Data
+### 01 — Big Data Infrastructure
 
-Déploiement des services avec Docker Compose :
+The infrastructure is deployed using Docker Compose.
 
-- ZooKeeper : service de coordination.
-- Kafka : plateforme de transmission des messages.
-- Spark 3.5.5 : moteur de traitement distribué.
+Services include:
 
-Cette approche permet de disposer d'un environnement reproductible sans installation manuelle de chaque service.
+- **ZooKeeper:** Coordination service for the selected Kafka deployment.
+- **Kafka:** Distributed messaging platform.
+- **Spark 3.5.5:** Distributed data processing engine.
 
-### 02 — Génération et préparation des données
+Docker ensures a reproducible and isolated execution environment.
 
-Création d'un dataset synthétique de plus de 10 000 emails, équilibré entre les deux catégories.
+### 02 — Dataset Generation & Preprocessing
 
-Chaque email contient :
+A synthetic dataset containing at least 10,000 emails is generated, with balanced Spam and Ham categories.
 
-| Champ     | Description        |
-| --------- | ------------------ |
-| `id`      | Identifiant unique |
-| `subject` | Sujet de l'email   |
-| `content` | Corps du message   |
-| `date`    | Date d'envoi       |
-| `label`   | Spam ou Ham        |
+**Dataset schema:**
 
-**Prétraitement textuel :**
+| Column | Description |
+|---|---|
+| `id` | Unique email identifier |
+| `subject` | Email subject |
+| `content` | Email body |
+| `date` | Sending date |
+| `label` | Spam or Ham |
 
-1. Suppression des valeurs nulles.
-2. Concaténation du sujet et du contenu.
-3. Conversion en minuscules.
-4. Suppression de la ponctuation et des caractères spéciaux.
-5. Tokenisation.
-6. Suppression des mots vides (*StopWords*).
+**Text preprocessing operations:**
+
+1. Remove null values.
+2. Concatenate subject and content.
+3. Convert text to lowercase.
+4. Remove punctuation and special characters.
+5. Tokenize text into individual words.
+6. Remove stopwords.
 
 ### 03 — Feature Engineering & Machine Learning
 
-Le modèle utilise un pipeline Spark MLlib composé de plusieurs transformations :
+A Spark MLlib Pipeline is constructed to transform textual emails into numerical representations before classification.
 
-| Étape | Composant        | Fonction                                     |
-| ----- | ---------------- | -------------------------------------------- |
-| 1     | StringIndexer    | Conversion des labels en valeurs numériques  |
-| 2     | Tokenizer        | Découpage du texte en tokens                 |
-| 3     | StopWordsRemover | Suppression des mots vides                   |
-| 4     | CountVectorizer  | Construction du vocabulaire et vectorisation |
-| 5     | IDF              | Pondération des termes                       |
-| 6     | NaiveBayes       | Classification Spam / Ham                    |
+| Step | Component | Purpose |
+|---|---|---|
+| 1 | StringIndexer | Encode textual labels into numerical values |
+| 2 | Tokenizer | Split text into individual tokens |
+| 3 | StopWordsRemover | Remove common words |
+| 4 | CountVectorizer | Build the vocabulary and generate word vectors |
+| 5 | IDF | Calculate term importance |
+| 6 | NaiveBayes | Predict Spam or Ham |
 
-#### 📐 Formules mathématiques
+#### 📐 Mathematical Foundations
 
-**TF-IDF**
+**TF-IDF — Term Frequency–Inverse Document Frequency**
 
-La pondération TF-IDF permet de représenter l'importance d'un mot dans un document par rapport à l'ensemble du corpus.
+TF-IDF measures the importance of a word within a document relative to the entire document collection.
 
-[
+$$
 TFIDF(t,d)=TF(t,d)\times IDF(t)
-]
+$$
 
-Avec :
+Where:
 
-[
+$$
 IDF(t)=\log\left(\frac{N+1}{DF(t)+1}\right)
-]
+$$
 
-- (N) : nombre total de documents.
-- (DF(t)) : nombre de documents contenant le terme (t).
-- (TF(t,d)) : fréquence du terme dans le document.
+- \(N\): Total number of documents.
+- \(DF(t)\): Number of documents containing term \(t\).
+- \(TF(t,d)\): Frequency of term \(t\) in document \(d\).
 
-**Naive Bayes**
+**Naive Bayes Classification**
 
-Le classificateur estime la probabilité qu'un email appartienne à une classe donnée :
+Naive Bayes uses Bayes' theorem to estimate the probability that an email belongs to a particular class.
 
-[
+$$
 P(C|X)=\frac{P(C)\times P(X|C)}{P(X)}
-]
+$$
 
-La classe prédite correspond à la probabilité a posteriori la plus élevée :
+The predicted class is the one with the highest posterior probability:
 
-[
-\hat{C}=\arg\max_C P(C)\prod\_{i=1}^{n}P(x_i|C)
-]
+$$
+\hat{C}=\arg\max_C P(C)\prod_{i=1}^{n}P(x_i|C)
+$$
 
-Le modèle entraîné est sauvegardé sous forme de `PipelineModel` afin d'être réutilisé dans l'application Streaming.
+The trained model is saved as a Spark `PipelineModel` and reused by the streaming application.
 
-### 04 — Transmission avec Apache Kafka
+### 04 — Real-Time Data Ingestion with Kafka
 
-Un producteur Python utilise la bibliothèque `kafka-python` pour :
+A Python producer implemented with `kafka-python` simulates the continuous arrival of new emails.
 
-- Lire les emails du fichier CSV de test.
-- Convertir chaque email en objet JSON.
-- Envoyer progressivement les messages au topic `emails`.
+Its responsibilities include:
 
-Exemple de message :
+- Reading emails from the test CSV dataset.
+- Serializing each email into JSON.
+- Sending messages progressively to the Kafka topic `emails`.
+
+**Example Kafka message:**
 
 ```json
 {
@@ -187,74 +202,84 @@ Exemple de message :
 }
 ```
 
-### 05 — Classification en temps réel
+### 05 — Real-Time Classification with Spark Streaming
 
-Spark Structured Streaming consomme les messages provenant du topic Kafka.
+Spark Structured Streaming consumes the messages published to Kafka.
 
-Le traitement suit les étapes suivantes :
+Processing stages:
 
-1. Connexion au topic Kafka avec `readStream`.
-2. Extraction du contenu JSON avec `from_json`.
-3. Récupération du modèle MLlib sauvegardé.
-4. Application du prétraitement textuel.
-5. Classification des emails avec `foreachBatch`.
-6. Affichage des prédictions.
-7. Enregistrement des résultats dans un fichier de sortie.
+1. Connect to Kafka using `readStream`.
+2. Extract and parse JSON messages using `from_json`.
+3. Load the previously trained MLlib model.
+4. Apply the same text preprocessing transformations.
+5. Classify each micro-batch using `foreachBatch`.
+6. Display predictions in the console.
+7. Save classification results to an output directory.
 
-**Exemple de résultat attendu :**
+**Illustrative classification output:**
 
-| ID   | Sujet             | Classe prédite |
-| ---- | ----------------- | -------------- |
-| 1001 | Congratulations!  | 🔴 Spam        |
-| 1002 | Meeting tomorrow  | 🟢 Ham         |
-| 1003 | Claim your reward | 🔴 Spam        |
+| Email ID | Subject | Predicted Class |
+|---|---|---|
+| 1001 | Congratulations! | 🔴 Spam |
+| 1002 | Meeting tomorrow | 🟢 Ham |
+| 1003 | Claim your reward | 🔴 Spam |
 
-### 06 — Fiabilité et continuité du traitement
+### 06 — Fault Tolerance & Checkpointing
 
-Spark Structured Streaming utilise les checkpoints pour sauvegarder les informations nécessaires à la reprise du traitement.
+Spark Structured Streaming uses checkpointing to preserve processing progress and the necessary state information.
 
-Les checkpoints permettent notamment de conserver les informations de progression et l'état du traitement, selon la configuration de l'application.
+Checkpoints support application recovery after interruptions, depending on the streaming query configuration and the source and sink guarantees.
 
 ---
 
-## 📊 Évaluation du modèle
+## 📊 5. Model Evaluation
 
-Le dataset est divisé en deux ensembles :
+The dataset is divided into two subsets:
 
-- **80 % Training set** : apprentissage du modèle.
-- **20 % Test set** : évaluation sur des données non utilisées pendant l'entraînement.
+- **80% Training Set:** Used to train the classification model.
+- **20% Testing Set:** Used to evaluate its performance on unseen data.
 
-Deux métriques principales sont utilisées.
+### Evaluation Metrics
 
 **Accuracy**
 
-[
+Measures the proportion of correctly classified emails.
+
+$$
 Accuracy=\frac{TP+TN}{TP+TN+FP+FN}
-]
+$$
+
+**Precision**
+
+Measures how many emails predicted as Spam are actually Spam.
+
+$$
+Precision=\frac{TP}{TP+FP}
+$$
+
+**Recall**
+
+Measures the proportion of actual Spam emails successfully detected.
+
+$$
+Recall=\frac{TP}{TP+FN}
+$$
 
 **F1-score**
 
-[
+Combines Precision and Recall into a single metric.
+
+$$
 F1=2\times\frac{Precision\times Recall}{Precision+Recall}
-]
+$$
 
-Avec :
+> Recall is particularly important in spam detection because it measures the model's ability to identify unwanted emails.
 
-[
-Precision=\frac{TP}{TP+FP}
-]
-
-[
-Recall=\frac{TP}{TP+FN}
-]
-
-Le Recall est particulièrement intéressant pour mesurer la capacité du modèle à identifier les emails Spam.
-
-> Les résultats numériques doivent être renseignés après l'exécution réelle du modèle. Aucune performance n'est supposée à l'avance.
+**Note:** Actual evaluation results should be added after executing the training script. No performance figures are assumed.
 
 ---
 
-## 📁 Structure du projet
+## 📁 6. Project Structure
 
 ```text
 TP-classification/
@@ -281,52 +306,52 @@ TP-classification/
 
 ---
 
-## 🚀 Installation et exécution
+## 🚀 7. Installation & Execution
 
-### Prérequis
+### Prerequisites
 
-- Windows 10/11 ou Linux.
-- Docker Desktop et Docker Compose.
-- WSL 2 sous Windows.
+- Windows 10/11 or Linux.
+- Docker Desktop and Docker Compose.
+- WSL 2 (Windows).
 - Python 3.x.
 - Apache Spark 3.5.5.
-- Java compatible avec Spark 3.5.5.
+- A Java version compatible with Spark 3.5.5.
 
-### 1. Cloner le dépôt
+### Step 1 — Clone the Repository
 
 ```bash
-git clone https://github.com/USERNAME/REPOSITORY.git
+git clone https://github.com/SIHAMCODE13/realtime-email-spam-detection.git
 
-cd REPOSITORY
+cd realtime-email-spam-detection
 ```
 
-### 2. Démarrer l'infrastructure
+### Step 2 — Start the Infrastructure
 
 ```bash
 docker compose up -d
 ```
 
-Vérifier les conteneurs :
+Verify running containers:
 
 ```bash
 docker compose ps
 ```
 
-### 3. Générer le dataset
+### Step 3 — Generate the Dataset
 
 ```bash
 python scripts/generate_data.py
 ```
 
-### 4. Entraîner le modèle
+### Step 4 — Train the Classification Model
 
 ```bash
 python scripts/train_model.py
 ```
 
-Le modèle entraîné sera sauvegardé dans le dossier `model/`.
+The trained model will be saved in the `model/` directory.
 
-### 5. Créer le topic Kafka
+### Step 5 — Create the Kafka Topic
 
 ```bash
 docker exec -it kafka kafka-topics \
@@ -337,17 +362,17 @@ docker exec -it kafka kafka-topics \
   --replication-factor 1
 ```
 
-> Adapter le nom du conteneur Kafka à celui défini dans `docker-compose.yml`.
+Adapt the container name according to your Docker Compose configuration.
 
-### 6. Lancer le producteur Kafka
+### Step 6 — Launch the Kafka Producer
 
 ```bash
 python scripts/kafka_producer.py
 ```
 
-### 7. Démarrer Spark Streaming
+### Step 7 — Launch Spark Structured Streaming
 
-Exemple de lancement avec le connecteur Kafka correspondant à Spark 3.5.5 et Scala 2.12 :
+For Spark 3.5.5 with Scala 2.12:
 
 ```bash
 spark-submit \
@@ -355,9 +380,9 @@ spark-submit \
   scripts/spark_streaming.py
 ```
 
-**Remarque :** les adresses Kafka et les chemins du modèle doivent être adaptés à l'environnement d'exécution. Si Spark fonctionne dans un conteneur, `localhost` désigne ce conteneur et non automatiquement la machine hôte.
+**Configuration note:** Kafka bootstrap addresses and model paths must match the execution environment. If Spark runs inside a container, `localhost` refers to that container, not automatically to the host machine.
 
-### 8. Arrêter les services
+### Step 8 — Stop the Infrastructure
 
 ```bash
 docker compose down
@@ -365,79 +390,36 @@ docker compose down
 
 ---
 
-## 🔍 Concepts Big Data abordés
+## 🧠 8. Key Concepts Explored
 
-\<details> \<summary>\<b>Apache Kafka : architecture de messagerie\</b>\</summary>
-
-Kafka permet de transmettre les emails entre le producteur et le consommateur à travers un topic.
-
-Concepts étudiés :
-
-- Producer
-- Consumer
-- Topic
-- Partition
-- Broker
-- Message Serialization
-
-\</details>
-
-\<details>
-\<summary>\<b>Apache Spark : traitement distribué\</b>\</summary>
-
-Spark permet de traiter efficacement des volumes importants de données grâce à son moteur de calcul distribué.
-
-Concepts étudiés :
-
-- Spark DataFrame
-- Spark SQL
-- Spark MLlib
-- Spark Structured Streaming
-- Micro-batch Processing
-- Checkpointing
-
-\</details>
-
-\<details> \<summary>\<b>Machine Learning : classification de texte\</b>\</summary>
-
-Le projet met en pratique les différentes étapes d'un pipeline NLP :
-
-- Text Cleaning
-- Tokenization
-- StopWords Removal
-- Feature Extraction
-- TF-IDF
-- Naive Bayes Classification
-- Model Evaluation
-
-\</details>
+| Domain | Concepts |
+|---|---|
+| Big Data | Distributed processing, scalable data pipelines |
+| Apache Kafka | Producers, consumers, topics, brokers, partitions |
+| Apache Spark | DataFrames, Spark SQL, distributed processing |
+| Spark Streaming | readStream, micro-batches, foreachBatch, checkpointing |
+| Machine Learning | Naive Bayes, model training, model evaluation |
+| NLP | Tokenization, StopWords, CountVectorizer, TF-IDF |
+| DevOps | Docker, Docker Compose, reproducible environments |
 
 ---
 
-## 🎓 Contexte académique
 
-**Établissement :** École Nationale des Sciences Appliquées de Fès (ENSA Fès)
-**Université :** Université Sidi Mohamed Ben Abdellah de Fès
-**Formation :** Cycle ingénieur – 3ème année
-**Module :** Big Data Analytics
-**Année universitaire :** 2026–2027
-**Travail :** TP N°4 – Classification des emails avec Kafka et Spark MLlib.
 
----
 
-## 👩‍💻 Auteur
+## 👩‍💻 10. Author
 
 **SIHAM TALBI**
 
 Software Engineering Student | Full Stack · Cloud & DevOps · Big Data
 
-- GitHub : [@SIHAMCODE13](https://github.com/SIHAMCODE13)
-- Portfolio : [sihamcode13.github.io/portfolio](https://sihamcode13.github.io/portfolio)
+- **GitHub:** [@SIHAMCODE13](https://github.com/SIHAMCODE13)
+- **Portfolio:** [sihamcode13.github.io/portfolio](https://sihamcode13.github.io/portfolio)
 
 ---
 
-\<p align="center">
-&#x20; \<b>Building intelligent data pipelines with distributed technologies.\</b>
-&#x20; \<br/>
-&#x20; ⭐ If you find this project interesting, feel free to explore the repository!
-\</p>
+<p align="center">
+  <b>Building intelligent data pipelines with distributed technologies.</b>
+  <br>
+  ⭐ Explore the repository and discover the complete Big Data workflow.
+</p>
